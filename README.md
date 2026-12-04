@@ -1,4 +1,4 @@
-# 🦃 Holiday & Friendsgiving Kitchen Command Center
+# 🦃 Friendsgiving Kitchen Command Center
 
 > **Stop sweating alone in the kitchen while your friends drink all the good wine in the living room.**
 
@@ -6,7 +6,7 @@ Let’s be honest: most holiday dinners have two phases:
 1. **3:00 PM – 5:45 PM:** Mild optimism, followed by mild panic, followed by *"Wait, does this plastic tray melt in the oven?"*
 2. **6:00 PM:** Everything is somehow both cold and on fire, and the host hasn't spoken to a single guest in two hours.
 
-**Holiday & Friendsgiving Kitchen Command** fixes that. It’s a standalone, zero-install, single-page Gantt chart dashboard that turns your 1-oven holiday prep into a relaxed, social, *almost suspiciously well-organized* event. Put it on an iPad on the kitchen counter, hand your guests a drink, and let the red line do the worrying for you.
+**Friendsgiving Kitchen Command** fixes that. It’s a standalone, zero-install, single-page Gantt chart dashboard that turns your 1-oven holiday prep into a relaxed, social, *almost suspiciously well-organized* event. Put it on an iPad on the kitchen counter, hand your guests a drink, and let the red line do the worrying for you.
 
 ---
 

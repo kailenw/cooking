@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Holiday &amp; Friendsgiving Kitchen Command</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Fraunces', 'Georgia', 'serif'],
+            sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #FAF7F2;
+      color: #1C1917;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    }
+    .gantt-scroll::-webkit-scrollbar {
+      height: 10px;
+    }
+    .gantt-scroll::-webkit-scrollbar-track {
+      background: #F3EDE2;
+      border-radius: 9999px;
+    }
+    .gantt-scroll::-webkit-scrollbar-thumb {
+      background: #D6C7B2;
+      border-radius: 9999px;
+    }
+    .gantt-scroll::-webkit-scrollbar-thumb:hover {
+      background: #B8A389;
+    }
+    .modal-backdrop {
+      animation: fadeIn 0.16s ease-out;
+    }
+    .modal-panel {
+      animation: slideUp 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(12px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-16 antialiased">
+
+  <!-- Top Bar / Header -->
+  <header class="bg-stone-900 text-stone-100 border-b border-stone-800 sticky top-0 z-30 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
+      <div class="flex items-start sm:items-center gap-3.5">
+        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-orange-600 to-amber-700 flex items-center justify-center text-2xl shadow-inner shrink-0">
+          🦃
+        </div>
+        <div>
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <h1 class="font-display text-xl sm:text-2xl font-bold tracking-tight text-white">Holiday &amp; Friendsgiving Kitchen Command</h1>
+            <span class="text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">
+              Large Gathering · 1-Oven Plan
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-stone-400 mt-0.5">
+            Target Dinner: <span id="header-dinner-label" class="text-stone-100 font-semibold">6:00 PM</span> · 1 Large Oven (Roast &amp; Sides) + Stovetop (Gravy) + Toaster Oven (Rolls)
+          </p>
+        </div>
+      </div>
+
+      <!-- Controls: Dinner Time Picker, British Voice, Live Clock & Countdown -->
+      <div class="flex flex-wrap items-center gap-3 self-start xl:self-auto">
+        <!-- Variable Dinner Time -->
+        <div class="bg-stone-800/90 border border-stone-700 rounded-xl px-3.5 py-2 flex items-center gap-2.5">
+          <div>
+            <label for="dinner-time-input" class="block text-[10px] font-bold uppercase tracking-widest text-amber-400">Dinner Time</label>
+            <input id="dinner-time-input" type="time" value="18:00" class="bg-stone-900 border border-stone-700 text-white font-mono text-xs sm:text-sm rounded-lg px-2 py-1 mt-0.5 focus:outline-none focus:border-amber-500 cursor-pointer" />
+          </div>
+        </div>
+
+        <!-- Voice Assistant Bar -->
+        <div class="bg-stone-800/90 border border-stone-700 rounded-xl px-3.5 py-2 flex items-center gap-2">
+          <button id="voice-toggle-btn" onclick="toggleVoiceAlerts()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-orange-600 hover:bg-orange-500 text-white text-xs font-semibold transition shadow-sm cursor-pointer">
+            <span id="voice-btn-icon">🔊</span>
+            <span id="voice-btn-label">Enable Kent Voice</span>
+          </button>
+          <button onclick="testKentVoice()" class="px-2.5 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-600 text-stone-200 text-xs font-medium transition cursor-pointer" title="Hear a sample announcement">
+            Test
+          </button>
+          <select id="voice-select" class="bg-stone-900 border border-stone-700 text-stone-300 text-[11px] rounded-lg px-2 py-1.5 max-w-[130px] focus:outline-none focus:border-amber-500" title="Choose British Voice">
+            <option value="">Auto (en-GB)</option>
+          </select>
+        </div>
+
+        <!-- Live Clock & Countdown -->
+        <div class="bg-stone-800/90 border border-stone-700 rounded-xl px-4 py-2 flex items-center gap-4">
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span id="live-dot" class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
+              <span id="clock-mode-label" class="text-[10px] font-bold uppercase tracking-widest text-stone-400">Live Time</span>
+            </div>
+            <div id="live-clock" class="font-mono text-lg sm:text-xl font-semibold text-white tracking-tight">--:--:-- PM</div>
+          </div>
+          <div class="h-8 w-px bg-stone-700"></div>
+          <div>
+            <div id="countdown-label" class="text-[10px] font-bold uppercase tracking-widest text-amber-400">To Dinner</div>
+            <div id="countdown" class="font-mono text-base sm:text-lg font-semibold text-amber-200">--h --m</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 mt-7 space-y-7">
+
+    <!-- Gantt Chart Card -->
+    <section class="bg-white rounded-2xl border border-stone-200/90 shadow-sm overflow-hidden">
+      <!-- Gantt Header & Legend -->
+      <div class="px-5 sm:px-6 py-4 border-b border-stone-200 flex flex-col md:flex-row md:items-center justify-between gap-4 bg-stone-50/70">
+        <div>
+          <h2 class="font-display text-lg sm:text-xl font-bold text-stone-900">Cooking &amp; Oven Timeline (Gantt Chart)</h2>
+          <p class="text-xs text-stone-500 mt-0.5">
+            Click any item or bar for <span class="font-semibold text-stone-700">directions, timeline, ingredients &amp; cookware</span>. Every bar extends to your chosen Dinner Time finish line.
+          </p>
+        </div>
+
+        <!-- Legend -->
+        <div class="flex flex-wrap items-center gap-3 text-xs font-medium text-stone-600">
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-3 h-3 rounded-sm bg-amber-300 border border-amber-400"></span> Prep / Temper
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-3 h-3 rounded-sm bg-orange-600"></span> Active Cook / Oven
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-3 h-3 rounded-sm bg-emerald-600"></span> Rest / Hold Warm
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-0.5 h-3.5 bg-red-600"></span> Current Time
+          </span>
+        </div>
+      </div>
+
+      <!-- Next Milestone & Time Scrubber -->
+      <div class="px-5 sm:px-6 py-2.5 bg-amber-50/60 border-b border-stone-200/80 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div class="flex items-center gap-2 text-stone-600">
+          <span class="font-semibold text-stone-800">Next Up:</span>
+          <span id="next-milestone-text" class="text-orange-800 font-medium">Calculating schedule...</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <label for="time-scrubber" class="text-stone-500 font-medium">Test Timeline:</label>
+          <input id="time-scrubber" type="range" min="810" max="1080" value="838" class="w-28 sm:w-36 accent-orange-600 cursor-pointer" />
+          <button id="reset-live-btn" class="hidden px-2.5 py-1 rounded-md bg-stone-800 text-white font-semibold hover:bg-stone-700 transition text-[11px]">
+            Reset to Live
+          </button>
+        </div>
+      </div>
+
+      <!-- Horizontal Scrollable Gantt Container -->
+      <div class="gantt-scroll overflow-x-auto relative" id="gantt-scroll-container">
+        <div class="min-w-[980px] relative select-none" id="gantt-canvas">
+          <!-- Time Axis Header -->
+          <div class="flex border-b border-stone-200 bg-stone-50/90 sticky top-0 z-10">
+            <div class="w-64 shrink-0 px-5 py-3 text-xs font-bold uppercase tracking-wider text-stone-500 border-r border-stone-200 bg-stone-50 sticky left-0 z-20">
+              Dish / Equipment
+            </div>
+            <div class="flex-1 relative h-10" id="time-axis"></div>
+          </div>
+
+          <!-- Gantt Rows Wrapper -->
+          <div class="relative" id="gantt-body">
+            <!-- Background vertical gridlines -->
+            <div class="absolute inset-y-0 left-64 right-0 pointer-events-none" id="gantt-gridlines"></div>
+
+            <!-- Finish Line -->
+            <div class="absolute inset-y-0 left-64 right-0 pointer-events-none z-10">
+              <div id="finish-line" class="absolute inset-y-0 border-l-2 border-dashed border-stone-800/80" style="left: 94.7368%;">
+                <div id="finish-line-badge" class="-translate-x-1/2 -top-0.5 bg-stone-900 text-white text-[10px] font-bold px-2 py-0.5 rounded-b-md shadow whitespace-nowrap">
+                  6:00 PM DINNER
+                </div>
+              </div>
+            </div>
+
+            <!-- Live Red Current Time Line -->
+            <div class="absolute inset-y-0 left-64 right-0 pointer-events-none z-20">
+              <div id="now-line" class="absolute inset-y-0 w-0.5 bg-red-600 shadow-[0_0_8px_rgba(220,38,38,0.65)] transition-all duration-300" style="left: 0%;">
+                <div id="now-badge" class="absolute top-1 -translate-x-1/2 bg-red-600 text-white text-[10px] font-mono font-bold px-1.5 py-0.5 rounded shadow-sm whitespace-nowrap">
+                  NOW
+                </div>
+              </div>
+            </div>
+
+            <!-- Rows injected by JS -->
+            <div id="gantt-rows" class="divide-y divide-stone-100"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Single Large Oven Setup & Container Guidance -->
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+      <div class="lg:col-span-2 bg-white rounded-2xl border border-stone-200/90 shadow-sm p-5 sm:p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="font-display text-lg font-bold text-stone-900 flex items-center gap-2">
+            <span>🔥</span> 1 Large Oven &amp; Kitchen Station Plan
+          </h2>
+          <span class="text-xs font-medium text-stone-500">Everything runs at 350°F on one rack</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5" id="station-plan-cards">
+          <!-- Populated dynamically so times match Dinner Time -->
+        </div>
+      </div>
+
+      <!-- Container Safety & Combining Sides -->
+      <div class="bg-white rounded-2xl border border-stone-200/90 shadow-sm p-5 sm:p-6 flex flex-col justify-between space-y-4">
+        <div>
+          <h2 class="font-display text-lg font-bold text-stone-900 flex items-center gap-2">
+            <span>⚠️</span> Prepared Container Rules
+          </h2>
+          <div class="mt-3 p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-900 leading-relaxed">
+            <span class="font-bold">NO plastic in the oven!</span> Store-bought prepared-meal plastic containers will melt and warp in a conventional oven. Always transfer to <span class="font-semibold">glass (Pyrex), ceramic, or metal</span> pans.
+          </div>
+        </div>
+        <div class="p-3 rounded-xl bg-emerald-50/80 border border-emerald-200 text-xs text-emerald-950 leading-relaxed">
+          <span class="font-bold">Combine or separate bowls?</span> <span class="font-semibold">Combine them!</span> Pour duplicate side packs into one oven-safe pan per dish. They heat evenly, stay moist under foil, and fit side-by-side in one oven.
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick Clickable Item Cards -->
+    <section>
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="font-display text-lg font-bold text-stone-900">All Dishes &amp; Prep Checklist</h2>
+        <span class="text-xs text-stone-500">Click any card for full recipe &amp; cookware details</span>
+      </div>
+      <div id="quick-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+    </section>
+  </main>
+
+  <!-- Interactive Detail Modal -->
+  <div id="detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-stone-950/60 backdrop-blur-sm modal-backdrop" onclick="if(event.target === this) closeModal()">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-stone-200 modal-panel">
+      <div class="sticky top-0 bg-white/95 backdrop-blur border-b border-stone-200 px-6 py-4 flex items-start justify-between gap-4 z-10">
+        <div class="flex items-center gap-3">
+          <span id="modal-icon" class="text-3xl">🦃</span>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 id="modal-title" class="font-display text-xl font-bold text-stone-900">Item Title</h3>
+              <span id="modal-badge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-800">Oven</span>
+            </div>
+            <p id="modal-subtitle" class="text-xs text-stone-500 mt-0.5 font-mono">--:-- PM → --:-- PM</p>
+          </div>
+        </div>
+        <button onclick="closeModal()" class="p-1.5 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition" aria-label="Close modal">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-6">
+        <div id="modal-specs" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-stone-500 mb-2.5">Timeline &amp; Milestones</h4>
+          <div id="modal-timeline" class="space-y-2"></div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+          <div class="bg-stone-50 rounded-xl p-4 border border-stone-200/80">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-stone-600 mb-2 flex items-center gap-1.5">
+              <span>🧺</span> Ingredients
+            </h4>
+            <ul id="modal-ingredients" class="space-y-1.5 text-sm text-stone-700 list-disc list-inside"></ul>
+          </div>
+          <div class="bg-amber-50/50 rounded-xl p-4 border border-amber-200/70">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-amber-900 mb-2 flex items-center gap-1.5">
+              <span>🍳</span> Pots, Pans &amp; Tools
+            </h4>
+            <ul id="modal-tools" class="space-y-1.5 text-sm text-stone-700 list-disc list-inside"></ul>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-stone-500 mb-2.5">Step-by-Step Directions</h4>
+          <ol id="modal-directions" class="space-y-2.5 text-sm text-stone-700"></ol>
+        </div>
+
+        <div id="modal-note" class="hidden p-3.5 rounded-xl bg-orange-50 border border-orange-200 text-xs text-orange-950 leading-relaxed"></div>
+      </div>
+
+      <div class="border-t border-stone-200 px-6 py-3.5 bg-stone-50 flex items-center justify-between">
+        <label class="inline-flex items-center gap-2 text-sm font-medium text-stone-700 cursor-pointer">
+          <input id="modal-done-checkbox" type="checkbox" class="w-4 h-4 rounded border-stone-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer" />
+          <span>Mark item as completed</span>
+        </label>
+        <button onclick="closeModal()" class="px-4 py-1.5 rounded-lg bg-stone-900 text-white text-sm font-semibold hover:bg-stone-800 transition">
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Dynamic Dinner Time (stored as minutes from midnight, default 18:00 = 1080)
+    const savedDinnerTime = localStorage.getItem('holiday_dinner_time') || '18:00';
+    let DINNER_MIN = parseTimeInputToMinutes(savedDinnerTime);
+    let CHART_START = DINNER_MIN - 270; // 4.5 hours before dinner
+    let CHART_END   = DINNER_MIN + 15;  // 15 mins after dinner
+    let TOTAL_SPAN  = CHART_END - CHART_START;
+
+    function parseTimeInputToMinutes(hhmm) {
+      const [h, m] = hhmm.split(':').map(Number);
+      return (h * 60) + (m || 0);
+    }
+
+    function formatTimeFromMinutes(totalMins) {
+      let m = ((Math.floor(totalMins) % 1440) + 1440) % 1440;
+      let h = Math.floor(m / 60);
+      const mins = m % 60;
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      return `${h}:${String(mins).padStart(2, '0')} ${ampm}`;
+    }
+
+    function tAt(offsetMins) {
+      return formatTimeFromMinutes(DINNER_MIN + offsetMins);
+    }
+
+    // All tasks defined using minute offsets relative to DINNER_MIN (0 = dinner time)
+    const TASK_TEMPLATES = [
+      {
+        id: 'preheat-oven',
+        title: 'Preheat Large Oven',
+        icon: '🔥',
+        station: 'Main Oven · 350°F',
+        badgeClass: 'bg-stone-200 text-stone-800',
+        specs: [
+          { label: 'Temperature', value: '350°F (Unified)' },
+          { label: 'Rack Setup', value: 'Lower-Middle' },
+          { label: 'Preheat Window', value: () => `${tAt(-135)} – ${tAt(-120)}` }
+        ],
+        segments: [
+          { startOff: -135, endOff: -120, type: 'cook', label: 'Preheat 350°F' },
+          { startOff: -120, endOff: 0,    type: 'hold', label: 'Hot & Active (Roast → Sides)' }
+        ],
+        timeline: [
+          { off: -140, text: 'Set rack to Lower-Middle position while cold for the main roast.' },
+          { off: -135, text: 'Turn the large oven on to 350°F (works for both the main roast & all sides).' },
+          { off: -120, text: 'Oven is preheated and ready for the main roast.' },
+          { off: -30,  text: 'Main roast comes out to rest; slide mashed potatoes & green beans right in at 350°F!' }
+        ],
+        ingredients: ['No ingredients — equipment prep step'],
+        tools: ['1 Large Oven (single rack)', 'Oven mitts'],
+        directions: [
+          () => `Before turning on the oven, place the rack on the Lower-Middle slot so your main roast fits with plenty of headroom.`,
+          () => `At ${tAt(-135)}, preheat the oven to 350°F. Using 350°F lets you transition seamlessly from the roast to the sides with zero waiting.`,
+          () => `At ${tAt(-30)} when the roast comes out to rest, keep the oven at 350°F and load the mashed potatoes and green beans beside the stuffing.`
+        ],
+        note: 'Keeping your single oven at 350°F means zero re-preheating delay between the main roast and the side dishes!'
+      },
+      {
+        id: 'turkey',
+        title: 'Whole Turkey / Main Roast',
+        icon: '🦃',
+        station: 'Main Oven · 350°F',
+        badgeClass: 'bg-orange-100 text-orange-800',
+        specs: [
+          { label: 'Oven Temp', value: '325°F – 350°F' },
+          { label: 'Rack Position', value: 'Single Rack (Lower-Mid)' },
+          { label: 'Target Internal', value: '165°F (Breast)' }
+        ],
+        segments: [
+          { startOff: -165, endOff: -155, type: 'prep', label: 'Fridge Out & Unpack (10m)' },
+          { startOff: -155, endOff: -120, type: 'prep', label: 'Counter Temper (35m)' },
+          { startOff: -120, endOff: -30,  type: 'cook', label: 'Roast / Heat (1.5h)' },
+          { startOff: -30,  endOff: 0,    type: 'hold', label: 'Rest & Carve (30m)' }
+        ],
+        timeline: [
+          { off: -165, text: 'Pull turkey from fridge, open packaging, remove any plastic clips, and place into large roasting pan.' },
+          { off: -155, text: 'Let roast rest on counter (completes 45-min pre-oven temper).' },
+          { off: -120, text: 'Put into preheated oven (Lower-Middle rack) at 325°F–350°F.' },
+          { off: -30,  text: 'Remove at 165°F internal temp. Tent loosely with foil so oven is free for sides!' },
+          { off: -10,  text: 'Carve and arrange on a warm serving platter for dinner.' }
+        ],
+        ingredients: [
+          'Whole Turkey / Holiday Main Roast',
+          'Optional: 1 cup broth in pan bottom (keeps moisture)',
+          'Optional: Softened butter or olive oil brush on skin'
+        ],
+        tools: [
+          'Large roasting pan with rack (or heavy foil pan)',
+          'Kitchen shears (for opening packaging)',
+          'Instant-read meat thermometer',
+          'Heavy-duty aluminum foil (for tenting)',
+          'Carving knife, fork & cutting board',
+          'Warm serving platter'
+        ],
+        directions: [
+          () => `At ${tAt(-165)}, pull the turkey from the refrigerator, cut open all packaging, and place the bird in your large roasting pan. Add ~1 cup broth or water to the pan bottom.`,
+          () => `Leave it on the counter from ${tAt(-155)} to ${tAt(-120)} so it finishes its 45-minute temper and heats evenly.`,
+          () => `At ${tAt(-120)}, place on the Lower-Middle rack at 350°F (or 325°F per package). Roast/heat for 1 to 1.5 hours until the thickest part reaches 165°F.`,
+          () => `If the skin browns too quickly after 45 mins, tent loosely with aluminum foil.`,
+          () => `At ${tAt(-30)}, remove from the oven, tent loosely with foil on the counter, and let it rest 20–30 minutes while your sides bake. Carve at ${tAt(-10)}.`
+        ],
+        note: 'Taking the turkey out 30 minutes before dinner gives it an ideal rest AND frees up your single oven for the side dishes!'
+      },
+      {
+        id: 'stuffing',
+        title: 'Oven Stuffing',
+        icon: '🍲',
+        station: 'Main Oven · 350°F',
+        badgeClass: 'bg-yellow-100 text-yellow-900',
+        specs: [
+          { label: 'Oven Temp', value: '350°F' },
+          { label: 'Bake Time', value: '35 – 40 mins' },
+          { label: 'Rack Position', value: 'Next to Turkey → Sides' }
+        ],
+        segments: [
+          { startOff: -60, endOff: -45, type: 'prep', label: 'Fridge Out, Unpack & Pan (15m)' },
+          { startOff: -45, endOff: -5,  type: 'cook', label: 'Bake @ 350°F (40m)' },
+          { startOff: -5,  endOff: 0,   type: 'hold', label: 'Fluff & Serve (5m)' }
+        ],
+        timeline: [
+          { off: -60, text: 'Take stuffing out of the fridge, open packaging, and scoop into an oven-safe pan.' },
+          { off: -45, text: 'Cover with foil and place in the 350°F oven on the open 1/2 of the rack next to the turkey.' },
+          { off: -20, text: 'Remove foil for the final 15 minutes so the top gets lightly golden and crisp.' },
+          { off: -5,  text: 'Remove from oven, fluff gently with a fork, and serve hot.' }
+        ],
+        ingredients: [
+          'Prepared Holiday Stuffing',
+          'Optional: 2–3 tbsp broth/water drizzled over top before covering',
+          'Optional: 1 tbsp butter dotted on top'
+        ],
+        tools: [
+          '1 oven-safe baking pan / casserole dish',
+          'Aluminum foil (cover for first 25 mins)',
+          'Fork & serving spoon'
+        ],
+        directions: [
+          () => `At ${tAt(-60)}, pull the stuffing from the fridge, open the plastic packaging, and transfer into an oven-safe baking dish (never bake in plastic).`,
+          () => `Drizzle with a splash of broth if it looks dry and cover tightly with foil.`,
+          () => `At ${tAt(-45)}, slide it onto the open 1/2 of your single oven rack alongside the turkey at 350°F (takes 35–40 minutes total).`,
+          () => `At ${tAt(-30)} when the turkey comes out to rest, leave the stuffing in and slide the mashed potatoes and green beans in beside it.`,
+          () => `At ${tAt(-20)}, uncover the stuffing for the last 15 minutes to lightly crisp the top. Pull out at ${tAt(-5)} and fluff with a fork!`
+        ],
+        note: 'Starting stuffing 45 minutes before dinner next to the turkey gives it a full 40-minute oven bake without delaying the meal.'
+      },
+      {
+        id: 'potatoes',
+        title: 'Mashed Potatoes',
+        icon: '🥔',
+        station: 'Main Oven · 350°F',
+        badgeClass: 'bg-amber-100 text-amber-900',
+        specs: [
+          { label: 'Oven Temp', value: '350°F (Covered)' },
+          { label: 'Rack Position', value: 'Single Rack (Middle)' },
+          { label: 'Bake Time', value: '25 – 26 mins' }
+        ],
+        segments: [
+          { startOff: -60, endOff: -45, type: 'prep', label: 'Fridge Out & Temper (15m)' },
+          { startOff: -45, endOff: -30, type: 'prep', label: 'Unpack & Scoop to Pan (15m)' },
+          { startOff: -30, endOff: -4,  type: 'cook', label: 'Bake Covered (26m)' },
+          { startOff: -4,  endOff: 0,   type: 'hold', label: 'Stir & Serve (4m)' }
+        ],
+        timeline: [
+          { off: -60, text: 'Take mashed potato tubs out of the fridge to take the chill off.' },
+          { off: -45, text: 'Open plastic tubs, scoop & combine into 1 small/medium oven-safe pan, cover tightly with foil.' },
+          { off: -30, text: 'As soon as turkey comes out, put covered pan into the 350°F oven.' },
+          { off: -4,  text: 'Remove from oven, stir well, and bring straight to the table hot.' }
+        ],
+        ingredients: [
+          'Prepared Mashed Potatoes (4+ servings combined)',
+          'Optional: 2 tbsp butter & splash of milk/cream for extra creaminess',
+          'Pinch of salt & black pepper to taste'
+        ],
+        tools: [
+          '1 small/medium oven-safe glass (Pyrex) or ceramic baking pan',
+          'Aluminum foil (to cover tightly)',
+          'Rubber spatula & serving spoon'
+        ],
+        directions: [
+          () => `At ${tAt(-60)}, pull the mashed potato containers out of the fridge so they aren’t ice-cold going into the oven.`,
+          () => `At ${tAt(-45)}, peel open the plastic lids/seals and use a rubber spatula to scoop all containers into 1 small/medium oven-safe pan (NEVER put plastic tubs in the oven).`,
+          () => `Smooth the top, dot with butter (optional), and cover tightly with aluminum foil.`,
+          () => `At ${tAt(-30)} (right after removing the turkey), place in the 350°F oven alongside the green beans and stuffing, and bake 25–26 minutes until steaming hot. Stir well at ${tAt(-4)} and serve!`
+        ],
+        note: 'Combining duplicate containers into one pan heats evenly and leaves room for the green beans.'
+      },
+      {
+        id: 'green-beans',
+        title: 'Sea Salt Green Beans',
+        icon: '🫛',
+        station: 'Main Oven · 350°F',
+        badgeClass: 'bg-emerald-100 text-emerald-800',
+        specs: [
+          { label: 'Oven Temp', value: '350°F' },
+          { label: 'Rack Position', value: 'Single Rack (Middle)' },
+          { label: 'Bake Time', value: '25 – 26 mins' }
+        ],
+        segments: [
+          { startOff: -60, endOff: -45, type: 'prep', label: 'Fridge Out & Temper (15m)' },
+          { startOff: -45, endOff: -30, type: 'prep', label: 'Unpack & Scoop to Pan (15m)' },
+          { startOff: -30, endOff: -4,  type: 'cook', label: 'Roast / Heat (26m)' },
+          { startOff: -4,  endOff: 0,   type: 'hold', label: 'Toss & Plate (4m)' }
+        ],
+        timeline: [
+          { off: -60, text: 'Take green bean packs out of the fridge.' },
+          { off: -45, text: 'Open plastic packaging, spread evenly into 1 wider small/medium oven-safe pan, cover loosely with foil.' },
+          { off: -30, text: 'Put into 350°F oven next to the mashed potatoes.' },
+          { off: -15, text: 'Remove foil for the final 10 mins so beans stay bright and tender-crisp.' },
+          { off: -4,  text: 'Remove from oven, toss in pan juices, and plate for dinner.' }
+        ],
+        ingredients: [
+          'Prepared Sea Salt & Cracked Pepper Green Beans',
+          'Optional: 1 tsp olive oil or butter'
+        ],
+        tools: [
+          '1 wider small/medium oven-safe baking pan',
+          'Aluminum foil (cover for first 15 mins)',
+          'Tongs or serving spoon'
+        ],
+        directions: [
+          () => `At ${tAt(-60)}, pull the green bean packs out of the fridge.`,
+          () => `At ${tAt(-45)}, open the plastic packaging and transfer into your wider small/medium oven-safe pan in an even layer (never bake in plastic).`,
+          () => `Cover loosely with foil and place in the 350°F oven at ${tAt(-30)} next to the mashed potatoes.`,
+          () => `At ${tAt(-15)}, pull off the foil so the beans finish crisp-tender. Remove at ${tAt(-4)}, toss gently, and serve.`
+        ],
+        note: 'Using a wider pan gives the green beans room to spread out so they heat evenly without steaming into mush.'
+      },
+      {
+        id: 'gravy',
+        title: 'Gravy Warm-Up',
+        icon: '🥣',
+        station: 'Stovetop · Saucepan',
+        badgeClass: 'bg-amber-200 text-amber-950',
+        specs: [
+          { label: 'Heat Level', value: 'Low-Medium' },
+          { label: 'Warm Time', value: '10 – 11 mins' },
+          { label: 'Station', value: 'Stovetop Burner' }
+        ],
+        segments: [
+          { startOff: -25, endOff: -15, type: 'prep', label: 'Fridge Out, Unpack & Pot (10m)' },
+          { startOff: -15, endOff: -4,  type: 'cook', label: 'Stovetop Simmer & Whisk (11m)' },
+          { startOff: -4,  endOff: 0,   type: 'hold', label: 'Gravy Boat (4m)' }
+        ],
+        timeline: [
+          { off: -25, text: 'Pull gravy from fridge, open lid/seal, and scoop/pour into a small saucepan.' },
+          { off: -15, text: 'Warm gently on the stovetop over low-medium heat, whisking often so it doesn’t skin or scorch.' },
+          { off: -4,  text: 'Pour hot gravy into a pre-warmed gravy boat and bring to the table.' }
+        ],
+        ingredients: [
+          'Prepared Turkey Gravy',
+          'Optional: 1–2 tbsp turkey pan drippings or water/broth if too thick'
+        ],
+        tools: [
+          'Small saucepan + whisk',
+          'Rubber spatula (for scraping chilled gravy out of tub)',
+          'Gravy boat + ladle'
+        ],
+        directions: [
+          () => `At ${tAt(-25)}, pull the gravy from the fridge, open the plastic tub, and use a spatula to scrape all the chilled gravy into a small saucepan.`,
+          () => `Warm on the stovetop over low-medium heat from ${tAt(-15)} to ${tAt(-4)}, whisking frequently until smooth and gently bubbling around the edges.`,
+          () => `Optional Pro Move: Whisk in a spoonful of warm pan drippings from the resting turkey at ${tAt(-5)}, then pour into your gravy boat.`
+        ],
+        note: 'Whisking regularly on low-medium heat prevents a skin from forming on top and keeps the bottom from scorching.'
+      },
+      {
+        id: 'rolls',
+        title: 'Hawaiian Dinner Rolls',
+        icon: '🥖',
+        station: 'Toaster Oven · 350°F',
+        badgeClass: 'bg-rose-100 text-rose-800',
+        specs: [
+          { label: 'Toaster Temp', value: '350°F' },
+          { label: 'Warm Time', value: '5 – 7 mins' },
+          { label: 'Serve', value: 'Hot at Dinner' }
+        ],
+        segments: [
+          { startOff: -15, endOff: -7, type: 'prep', label: 'Unpack, Tray & Preheat (8m)' },
+          { startOff: -7,  endOff: -2, type: 'cook', label: 'Warm Rolls (5m)' },
+          { startOff: -2,  endOff: 0,  type: 'hold', label: 'Bread Basket (2m)' }
+        ],
+        timeline: [
+          { off: -15, text: 'Open roll packaging, arrange on toaster oven tray, and preheat toaster oven to 350°F.' },
+          { off: -7,  text: 'Warm rolls for 5 minutes until soft inside and lightly golden.' },
+          { off: -2,  text: 'Wrap in a cloth-lined bread basket and serve hot!' }
+        ],
+        ingredients: [
+          'Small Hawaiian dinner rolls',
+          'Optional: Melted butter brush on tops'
+        ],
+        tools: [
+          'Toaster oven & baking tray',
+          'Aluminum foil (tent if tops brown quickly)',
+          'Bread basket + clean cloth napkin'
+        ],
+        directions: [
+          () => `At ${tAt(-15)}, open the Hawaiian roll package, arrange the rolls on the toaster oven tray, and preheat the toaster oven to 350°F.`,
+          () => `At ${tAt(-7)}, warm for 5–7 minutes. Watch closely because sweet rolls brown fast in a toaster oven!`,
+          () => `Wrap in a clean cloth napkin in a basket at ${tAt(-2)} so they arrive at the table warm.`
+        ]
+      }
+    ];
+
+    let completed = JSON.parse(localStorage.getItem('holiday_completed') || '{}');
+    let activeModalId = null;
+    let simulatedMinutes = null;
+
+    function pct(mins) {
+      return ((mins - CHART_START) / TOTAL_SPAN) * 100;
+    }
+
+    function updateDinnerTimeBounds(hhmm) {
+      localStorage.setItem('holiday_dinner_time', hhmm);
+      DINNER_MIN = parseTimeInputToMinutes(hhmm);
+      CHART_START = DINNER_MIN - 270;
+      CHART_END   = DINNER_MIN + 15;
+      TOTAL_SPAN  = CHART_END - CHART_START;
+
+      const dinnerLabel = formatTimeFromMinutes(DINNER_MIN);
+      document.getElementById('header-dinner-label').textContent = dinnerLabel;
+      document.getElementById('finish-line-badge').textContent = `${dinnerLabel} DINNER`;
+      document.getElementById('countdown-label').textContent = `To ${dinnerLabel}`;
+
+      const scrubber = document.getElementById('time-scrubber');
+      scrubber.min = CHART_START;
+      scrubber.max = DINNER_MIN;
+      if (simulatedMinutes !== null) {
+        simulatedMinutes = Math.max(CHART_START, Math.min(DINNER_MIN, simulatedMinutes));
+        scrubber.value = simulatedMinutes;
+      }
+
+      announcedKeys.clear();
+      renderTimeAxis();
+      renderGanttRows();
+      renderStationPlan();
+      renderQuickCards();
+      updateClockAndNowLine();
+      if (activeModalId) openModal(activeModalId);
+    }
+
+    function renderStationPlan() {
+      const container = document.getElementById('station-plan-cards');
+      container.innerHTML = `
+        <div class="rounded-xl bg-orange-50/70 border border-orange-200/80 p-4">
+          <div class="text-xs font-bold uppercase tracking-wider text-orange-800">1 Large Oven · 350°F (Single Rack)</div>
+          <div class="font-semibold text-stone-900 mt-1">Roast &amp; All 3 Sides</div>
+          <ul class="mt-2 space-y-1 text-xs text-stone-700">
+            <li><span class="font-semibold">${tAt(-120)}–${tAt(-30)}:</span> Turkey (uses ~1/2 of rack)</li>
+            <li><span class="font-semibold">${tAt(-45)}–${tAt(-5)}:</span> Stuffing (next to turkey at ${tAt(-45)}!)</li>
+            <li><span class="font-semibold">${tAt(-30)}–${tAt(-4)}:</span> Potatoes &amp; Green Beans (once turkey rests)</li>
+          </ul>
+        </div>
+        <div class="rounded-xl bg-amber-50/70 border border-amber-200/80 p-4">
+          <div class="text-xs font-bold uppercase tracking-wider text-amber-800">Stovetop (1 Burner)</div>
+          <div class="font-semibold text-stone-900 mt-1">Gravy Warm-Up</div>
+          <ul class="mt-2 space-y-1 text-xs text-stone-700">
+            <li><span class="font-semibold">${tAt(-25)}–${tAt(-15)}:</span> Unpack chilled gravy into small saucepan</li>
+            <li><span class="font-semibold">${tAt(-15)}–${tAt(-4)}:</span> Simmer &amp; whisk on low-medium heat</li>
+          </ul>
+        </div>
+        <div class="rounded-xl bg-stone-50 border border-stone-200 p-4">
+          <div class="text-xs font-bold uppercase tracking-wider text-stone-600">Toaster Oven</div>
+          <div class="font-semibold text-stone-900 mt-1">Warm Dinner Rolls</div>
+          <ul class="mt-2 space-y-1 text-xs text-stone-700">
+            <li><span class="font-semibold">${tAt(-15)}–${tAt(-7)}:</span> Unpack rolls &amp; preheat to <span class="font-mono font-semibold">350°F</span></li>
+            <li><span class="font-semibold">${tAt(-7)}–${tAt(-2)}:</span> Warm rolls 5 mins &amp; basket</li>
+          </ul>
+        </div>
+      `;
+    }
+
+    function renderTimeAxis() {
+      const axis = document.getElementById('time-axis');
+      const grid = document.getElementById('gantt-gridlines');
+      axis.innerHTML = '';
+      grid.innerHTML = '';
+
+      for (let t = CHART_START; t <= DINNER_MIN; t += 15) {
+        const left = pct(t);
+        const isHour = ((t % 60) + 60) % 60 === 0;
+        const isHalf = ((t % 30) + 30) % 30 === 0;
+
+        const line = document.createElement('div');
+        line.className = `absolute inset-y-0 border-l ${isHour ? 'border-stone-300/90' : isHalf ? 'border-stone-200/80' : 'border-stone-100'}`;
+        line.style.left = `${left}%`;
+        grid.appendChild(line);
+
+        if (isHalf) {
+          const lbl = document.createElement('div');
+          lbl.className = `absolute top-1/2 -translate-y-1/2 -translate-x-1/2 font-mono text-[11px] whitespace-nowrap ${isHour ? 'font-bold text-stone-800' : 'font-medium text-stone-400'}`;
+          lbl.style.left = `${left}%`;
+          lbl.textContent = formatTimeFromMinutes(t);
+          axis.appendChild(lbl);
+        }
+      }
+    }
+
+    function renderGanttRows() {
+      const container = document.getElementById('gantt-rows');
+      container.innerHTML = '';
+
+      TASK_TEMPLATES.forEach(task => {
+        const isDone = !!completed[task.id];
+        const row = document.createElement('div');
+        row.className = `flex items-center group hover:bg-amber-50/40 transition cursor-pointer ${isDone ? 'opacity-60' : ''}`;
+        row.onclick = () => openModal(task.id);
+
+        const labelCol = document.createElement('div');
+        labelCol.className = 'w-64 shrink-0 px-5 py-3.5 border-r border-stone-200 bg-white group-hover:bg-amber-50/40 transition sticky left-0 z-10 flex items-center justify-between gap-2';
+        labelCol.innerHTML = `
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="text-xl shrink-0">${task.icon}</span>
+            <div class="min-w-0">
+              <div class="text-sm font-semibold text-stone-900 truncate ${isDone ? 'line-through' : ''}">${task.title}</div>
+              <div class="text-[11px] text-stone-500 truncate">${task.station}</div>
+            </div>
+          </div>
+          <span class="text-[11px] font-semibold text-orange-700 opacity-0 group-hover:opacity-100 transition shrink-0">View →</span>
+        `;
+
+        const trackCol = document.createElement('div');
+        trackCol.className = 'flex-1 relative h-14 flex items-center';
+
+        const firstStart = DINNER_MIN + task.segments[0].startOff;
+        const barLeft = pct(firstStart);
+        const barWidth = pct(DINNER_MIN) - barLeft;
+
+        const barWrap = document.createElement('div');
+        barWrap.className = 'absolute h-8 rounded-lg overflow-hidden flex shadow-sm ring-1 ring-black/10 group-hover:ring-2 group-hover:ring-orange-500 transition-all';
+        barWrap.style.left = `${barLeft}%`;
+        barWrap.style.width = `${barWidth}%`;
+
+        const totalTaskMins = DINNER_MIN - firstStart;
+
+        task.segments.forEach(seg => {
+          const sStart = DINNER_MIN + seg.startOff;
+          const sEnd = DINNER_MIN + seg.endOff;
+          const segDur = sEnd - sStart;
+          const segPct = (segDur / totalTaskMins) * 100;
+          let colorCls = '';
+          if (seg.type === 'prep') colorCls = 'bg-amber-300 text-amber-950 border-r border-amber-400/60';
+          else if (seg.type === 'cook') colorCls = 'bg-orange-600 text-white border-r border-orange-700/50';
+          else colorCls = 'bg-emerald-600 text-white';
+
+          const segEl = document.createElement('div');
+          segEl.className = `h-full flex items-center justify-center px-1.5 text-[11px] font-semibold whitespace-nowrap overflow-hidden ${colorCls}`;
+          segEl.style.width = `${segPct}%`;
+          segEl.title = `${seg.label} (${formatTimeFromMinutes(sStart)} – ${formatTimeFromMinutes(sEnd)})`;
+          segEl.innerHTML = `<span class="truncate">${seg.label}</span>`;
+          barWrap.appendChild(segEl);
+        });
+
+        trackCol.appendChild(barWrap);
+        row.appendChild(labelCol);
+        row.appendChild(trackCol);
+        container.appendChild(row);
+      });
+    }
+
+    function renderQuickCards() {
+      const container = document.getElementById('quick-cards');
+      container.innerHTML = '';
+
+      TASK_TEMPLATES.forEach(task => {
+        const isDone = !!completed[task.id];
+        const firstStart = DINNER_MIN + task.segments[0].startOff;
+        const card = document.createElement('div');
+        card.className = `bg-white rounded-xl border ${isDone ? 'border-emerald-300 bg-emerald-50/30 opacity-75' : 'border-stone-200 hover:border-orange-300 hover:shadow-md'} p-4 transition cursor-pointer flex flex-col justify-between gap-3`;
+        card.onclick = () => openModal(task.id);
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="text-2xl">${task.icon}</span>
+              <div>
+                <h3 class="font-semibold text-stone-900 text-sm ${isDone ? 'line-through' : ''}">${task.title}</h3>
+                <span class="inline-block text-[10px] font-semibold px-2 py-0.5 rounded-full mt-0.5 ${task.badgeClass}">${task.station}</span>
+              </div>
+            </div>
+            <input type="checkbox" ${isDone ? 'checked' : ''} onclick="event.stopPropagation(); toggleDone('${task.id}')" class="w-4 h-4 rounded border-stone-300 text-emerald-600 focus:ring-emerald-500 cursor-pointer mt-1" title="Mark completed" />
+          </div>
+          <div class="flex items-center justify-between text-xs text-stone-500 pt-2 border-t border-stone-100">
+            <span class="font-mono font-medium text-stone-700">${formatTimeFromMinutes(firstStart)} → ${formatTimeFromMinutes(DINNER_MIN)}</span>
+            <span class="text-orange-700 font-semibold">Details →</span>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function toggleDone(id) {
+      completed[id] = !completed[id];
+      localStorage.setItem('holiday_completed', JSON.stringify(completed));
+      renderGanttRows();
+      renderQuickCards();
+      if (activeModalId === id) {
+        document.getElementById('modal-done-checkbox').checked = !!completed[id];
+      }
+    }
+
+    function openModal(id) {
+      const task = TASK_TEMPLATES.find(t => t.id === id);
+      if (!task) return;
+      activeModalId = id;
+
+      document.getElementById('modal-icon').textContent = task.icon;
+      document.getElementById('modal-title').textContent = task.title;
+      const badge = document.getElementById('modal-badge');
+      badge.textContent = task.station;
+      badge.className = `text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${task.badgeClass}`;
+      document.getElementById('modal-subtitle').textContent = `Starts ${tAt(task.segments[0].startOff)} → Served at ${formatTimeFromMinutes(DINNER_MIN)}`;
+
+      document.getElementById('modal-specs').innerHTML = task.specs.map(s => {
+        const val = typeof s.value === 'function' ? s.value() : s.value;
+        return `
+          <div class="bg-stone-50 border border-stone-200/80 rounded-xl p-3">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-stone-400">${s.label}</div>
+            <div class="text-sm font-semibold text-stone-900 mt-0.5">${val}</div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('modal-timeline').innerHTML = task.timeline.map(item => `
+        <div class="flex items-start gap-3 text-sm">
+          <span class="font-mono text-xs font-semibold bg-orange-50 text-orange-800 border border-orange-200 px-2 py-0.5 rounded shrink-0 mt-0.5">${tAt(item.off)}</span>
+          <span class="text-stone-700">${item.text}</span>
+        </div>
+      `).join('');
+
+      document.getElementById('modal-ingredients').innerHTML = task.ingredients.map(i => `<li>${i}</li>`).join('');
+      document.getElementById('modal-tools').innerHTML = task.tools.map(t => `<li>${t}</li>`).join('');
+
+      document.getElementById('modal-directions').innerHTML = task.directions.map((d, idx) => {
+        const text = typeof d === 'function' ? d() : d;
+        return `
+          <li class="flex items-start gap-3">
+            <span class="w-5 h-5 rounded-full bg-stone-900 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
+            <span>${text}</span>
+          </li>
+        `;
+      }).join('');
+
+      const noteEl = document.getElementById('modal-note');
+      if (task.note) {
+        noteEl.innerHTML = `<span class="font-bold">💡 Kitchen Tip:</span> ${task.note}`;
+        noteEl.classList.remove('hidden');
+      } else {
+        noteEl.classList.add('hidden');
+      }
+
+      const cb = document.getElementById('modal-done-checkbox');
+      cb.checked = !!completed[id];
+      cb.onchange = () => toggleDone(id);
+
+      const modal = document.getElementById('detail-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('detail-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+      activeModalId = null;
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeModal();
+    });
+
+    function updateClockAndNowLine() {
+      const now = new Date();
+      let currentMins;
+
+      if (simulatedMinutes !== null) {
+        currentMins = simulatedMinutes;
+        document.getElementById('live-clock').textContent = formatTimeFromMinutes(currentMins);
+        document.getElementById('clock-mode-label').textContent = 'Preview Time';
+        document.getElementById('live-dot').className = 'w-2 h-2 rounded-full bg-amber-400';
+      } else {
+        currentMins = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
+        let h = now.getHours();
+        const m = String(now.getMinutes()).padStart(2, '0');
+        const s = String(now.getSeconds()).padStart(2, '0');
+        const ampm = h >= 12 ? 'PM' : 'AM';
+        h = h % 12 || 12;
+        document.getElementById('live-clock').textContent = `${h}:${m}:${s} ${ampm}`;
+        document.getElementById('clock-mode-label').textContent = 'Live Time';
+        document.getElementById('live-dot').className = 'w-2 h-2 rounded-full bg-red-500 animate-pulse';
+      }
+
+      const diffMins = Math.round(DINNER_MIN - currentMins);
+      const cdEl = document.getElementById('countdown');
+      if (diffMins > 0) {
+        const hrs = Math.floor(diffMins / 60);
+        const mins = diffMins % 60;
+        cdEl.textContent = hrs > 0 ? `${hrs}h ${mins}m` : `${mins}m`;
+      } else if (diffMins === 0) {
+        cdEl.textContent = 'Dinner Time!';
+      } else {
+        cdEl.textContent = `+${Math.abs(diffMins)}m`;
+      }
+
+      const clampedMins = Math.max(CHART_START, Math.min(CHART_END, currentMins));
+      const nowPct = pct(clampedMins);
+      document.getElementById('now-line').style.left = `${nowPct}%`;
+      document.getElementById('now-badge').textContent = `NOW · ${formatTimeFromMinutes(currentMins)}`;
+
+      if (simulatedMinutes === null) {
+        document.getElementById('time-scrubber').value = Math.round(clampedMins);
+      }
+
+      const upcoming = [];
+      TASK_TEMPLATES.forEach(t => {
+        t.segments.forEach(seg => {
+          const absStart = DINNER_MIN + seg.startOff;
+          if (absStart > currentMins) {
+            upcoming.push({ time: absStart, label: `${t.icon} ${t.title}: ${seg.label}` });
+          }
+        });
+      });
+      upcoming.sort((a, b) => a.time - b.time);
+      const nextEl = document.getElementById('next-milestone-text');
+      if (upcoming.length > 0) {
+        const next = upcoming[0];
+        const minsAway = Math.round(next.time - currentMins);
+        nextEl.textContent = `${next.label} at ${formatTimeFromMinutes(next.time)} (in ${minsAway} min)`;
+      } else if (currentMins < DINNER_MIN) {
+        nextEl.textContent = `Final stretch! Keep warm, carve, and serve at ${formatTimeFromMinutes(DINNER_MIN)}.`;
+      } else {
+        nextEl.textContent = `🎉 ${formatTimeFromMinutes(DINNER_MIN)} Dinner Time! Enjoy your feast.`;
+      }
+
+      if (simulatedMinutes === null && voiceEnabled) {
+        checkAnnouncements(currentMins);
+      }
+    }
+
+    // --- Proper & Perky Southern England (Kent) Voice Announcer (HTTPS / GitHub Pages safe) ---
+    let voiceEnabled = false;
+    let availableVoices = [];
+    let sharedAudioCtx = null;
+    const announcedKeys = new Set();
+
+    const ANNOUNCEMENT_TEMPLATES = [
+      { off: -165, build: () => `Right then! It's ${tAt(-165)}. Time to pop the turkey out of the fridge, take off the packaging, and settle it into the roasting pan.` },
+      { off: -135, build: () => `Hello there, it's ${tAt(-135)}! Time to preheat your large oven to 350 degrees, with the rack on the lower-middle level.` },
+      { off: -120, build: () => `${tAt(-120)} sharp! Into the oven goes the main roast for an hour and a half.` },
+      { off: -60,  build: () => `Lovely, it's ${tAt(-60)}! Pull the stuffing, mashed potatoes, and green beans from the fridge to take the chill off.` },
+      { off: -45,  build: () => `${tAt(-45)}! Pop the covered stuffing into the 350-degree oven next to the turkey, and scoop your potatoes and green beans into your two oven pans with foil.` },
+      { off: -30,  build: () => `Splendid, it's ${tAt(-30)}! Out comes the turkey to rest under foil, and straight into the 350-degree oven go the potatoes and green beans alongside the stuffing.` },
+      { off: -25,  build: () => `It's ${tAt(-25)}! Grab the gravy from the fridge and scoop it into a small saucepan.` },
+      { off: -15,  build: () => `${tAt(-15)}! Start whisking the gravy on the stovetop, uncover the green beans and stuffing in the oven, and preheat the toaster oven to 350 for the rolls.` },
+      { off: -7,   build: () => `Nearly there, it's ${tAt(-7)}! Pop the Hawaiian rolls into the toaster oven for five minutes.` },
+      { off: -4,   build: () => `${tAt(-4)}! Pull the stuffing, potatoes, and green beans from the oven, pour the hot gravy into the boat, and carve the roast.` },
+      { off: 0,    build: () => `Cheers everyone! It's ${tAt(0)} — dinner is served! Well done!` }
+    ];
+
+    function populateVoices() {
+      if (!('speechSynthesis' in window)) return;
+      availableVoices = window.speechSynthesis.getVoices();
+      const select = document.getElementById('voice-select');
+      const prevVal = select.value;
+
+      const gbVoices = availableVoices.filter(v => v.lang && v.lang.toLowerCase().startsWith('en-gb'));
+      const otherEn = availableVoices.filter(v => v.lang && v.lang.toLowerCase().startsWith('en') && !v.lang.toLowerCase().startsWith('en-gb'));
+
+      select.innerHTML = '';
+      if (gbVoices.length === 0 && otherEn.length === 0) {
+        select.innerHTML = '<option value="">Default Voice</option>';
+        return;
+      }
+
+      const preferredFemaleNames = ['serena', 'kate', 'martha', 'libby', 'sonia', 'hazel', 'susan', 'stephanie', 'google uk english female', 'female'];
+      gbVoices.sort((a, b) => {
+        const aScore = preferredFemaleNames.some(n => a.name.toLowerCase().includes(n)) ? 0 : 1;
+        const bScore = preferredFemaleNames.some(n => b.name.toLowerCase().includes(n)) ? 0 : 1;
+        return aScore - bScore;
+      });
+
+      gbVoices.forEach(v => {
+        const opt = document.createElement('option');
+        opt.value = v.name;
+        opt.textContent = `🇬🇧 ${v.name}`;
+        select.appendChild(opt);
+      });
+      otherEn.forEach(v => {
+        const opt = document.createElement('option');
+        opt.value = v.name;
+        opt.textContent = `${v.name} (${v.lang})`;
+        select.appendChild(opt);
+      });
+
+      if (prevVal && [...select.options].some(o => o.value === prevVal)) {
+        select.value = prevVal;
+      }
+    }
+
+    if ('speechSynthesis' in window) {
+      populateVoices();
+      window.speechSynthesis.onvoiceschanged = populateVoices;
+      // Extra async retry for browsers hosted on HTTPS (e.g. GitHub Pages)
+      setTimeout(populateVoices, 500);
+      setTimeout(populateVoices, 1500);
+    }
+
+    function playPerkChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!sharedAudioCtx) sharedAudioCtx = new AudioCtx();
+        if (sharedAudioCtx.state === 'suspended') sharedAudioCtx.resume();
+        const now = sharedAudioCtx.currentTime;
+
+        const notes = [783.99, 987.77]; // G5 -> B5 gentle chime
+        notes.forEach((freq, i) => {
+          const osc = sharedAudioCtx.createOscillator();
+          const gain = sharedAudioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + i * 0.14);
+          gain.gain.setValueAtTime(0.001, now + i * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.12, now + i * 0.14 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.14 + 0.45);
+          osc.connect(gain);
+          gain.connect(sharedAudioCtx.destination);
+          osc.start(now + i * 0.14);
+          osc.stop(now + i * 0.14 + 0.5);
+        });
+      } catch (e) {}
+    }
+
+    function speakKent(text) {
+      if (!('speechSynthesis' in window)) return;
+      if (availableVoices.length === 0) populateVoices();
+      playPerkChime();
+
+      setTimeout(() => {
+        window.speechSynthesis.cancel();
+        if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+        const utter = new SpeechSynthesisUtterance(text);
+        const selectedName = document.getElementById('voice-select').value;
+        const chosen = availableVoices.find(v => v.name === selectedName) ||
+                       availableVoices.find(v => v.lang && v.lang.toLowerCase().startsWith('en-gb'));
+        if (chosen) utter.voice = chosen;
+        utter.lang = 'en-GB';
+        utter.rate = 1.04;
+        utter.pitch = 1.14;
+        window.speechSynthesis.speak(utter);
+      }, 320);
+    }
+
+    function toggleVoiceAlerts() {
+      voiceEnabled = !voiceEnabled;
+      const btn = document.getElementById('voice-toggle-btn');
+      const icon = document.getElementById('voice-btn-icon');
+      const lbl = document.getElementById('voice-btn-label');
+
+      if (voiceEnabled) {
+        btn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition shadow-sm cursor-pointer';
+        icon.textContent = '🇬🇧';
+        lbl.textContent = 'Voice On (Kent)';
+        speakKent(`Hello! Voice alerts are now on for your ${formatTimeFromMinutes(DINNER_MIN)} dinner. I'll perk up and let you know whenever it's time to start each task.`);
+      } else {
+        btn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-orange-600 hover:bg-orange-500 text-white text-xs font-semibold transition shadow-sm cursor-pointer';
+        icon.textContent = '🔊';
+        lbl.textContent = 'Enable Kent Voice';
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      }
+    }
+
+    function testKentVoice() {
+      const now = new Date();
+      const mins = now.getHours() * 60 + now.getMinutes();
+      const next = ANNOUNCEMENT_TEMPLATES.find(a => (DINNER_MIN + a.off) >= mins) || ANNOUNCEMENT_TEMPLATES[0];
+      speakKent(`Quick preview! Next up: ${next.build()}`);
+    }
+
+    function checkAnnouncements(currentMins) {
+      ANNOUNCEMENT_TEMPLATES.forEach(a => {
+        const targetMin = DINNER_MIN + a.off;
+        if (!announcedKeys.has(a.off) && currentMins >= targetMin && currentMins < targetMin + 1.0) {
+          announcedKeys.add(a.off);
+          speakKent(a.build());
+        }
+      });
+    }
+
+    // Dinner time input listener
+    const dinnerInput = document.getElementById('dinner-time-input');
+    dinnerInput.value = savedDinnerTime;
+    dinnerInput.addEventListener('change', (e) => {
+      if (e.target.value) updateDinnerTimeBounds(e.target.value);
+    });
+
+    // Scrubber listeners
+    const scrubber = document.getElementById('time-scrubber');
+    const resetBtn = document.getElementById('reset-live-btn');
+
+    scrubber.addEventListener('input', (e) => {
+      simulatedMinutes = Number(e.target.value);
+      resetBtn.classList.remove('hidden');
+      updateClockAndNowLine();
+    });
+
+    resetBtn.addEventListener('click', () => {
+      simulatedMinutes = null;
+      resetBtn.classList.add('hidden');
+      updateClockAndNowLine();
+    });
+
+    // Init
+    updateDinnerTimeBounds(savedDinnerTime);
+    setInterval(updateClockAndNowLine, 1000);
+  </script>
+</body>
+</html>
